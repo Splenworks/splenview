@@ -1,60 +1,48 @@
-import { unzip } from "unzipit"
 import { FileList } from "../types/FileList"
+import { extractArchive, isArchive } from "./archive"
 import { getAllFileEntries } from "./getAllFileEntries"
 
-const looksLikeImage = (fileName: string) => {
-  if (fileName.startsWith("__MACOSX")) return false
-  const lowerCaseFileName = fileName.toLowerCase()
-  return (
-    lowerCaseFileName.endsWith(".jpg") ||
-    lowerCaseFileName.endsWith(".jpeg") ||
-    lowerCaseFileName.endsWith(".png") ||
-    lowerCaseFileName.endsWith(".gif") ||
-    lowerCaseFileName.endsWith(".webp") ||
-    lowerCaseFileName.endsWith(".bmp") ||
-    lowerCaseFileName.endsWith(".ico") ||
-    lowerCaseFileName.endsWith(".svg")
-  )
+const IMAGE_TYPES = new Map([
+  [".jpg", "image/jpeg"],
+  [".jpeg", "image/jpeg"],
+  [".png", "image/png"],
+  [".gif", "image/gif"],
+  [".webp", "image/webp"],
+  [".bmp", "image/bmp"],
+  [".ico", "image/x-icon"],
+  [".svg", "image/svg+xml"],
+])
+
+const getImageType = (fileName: string) => {
+  const extensionIndex = fileName.lastIndexOf(".")
+  if (extensionIndex === -1) return undefined
+  return IMAGE_TYPES.get(fileName.slice(extensionIndex).toLowerCase())
 }
 
-const looksLikeZip = (fileName: string) => {
-  if (fileName.startsWith("__MACOSX")) return false
-  const lowerCaseFileName = fileName.toLowerCase()
-  return lowerCaseFileName.endsWith(".zip")
-}
+// Metadata macOS adds to archives: a __MACOSX folder in zips, "._" AppleDouble files in tars.
+const isMacMetadata = (path: string) =>
+  path.startsWith("__MACOSX") || path.slice(path.lastIndexOf("/") + 1).startsWith("._")
 
-const unzipFile = async (file: File, displayName: string) => {
-  const zipFileName = file.name
-  if (zipFileName.endsWith(".zip")) {
-    const { entries } = await unzip(file)
-    const names = Object.keys(entries).filter(
-      (entry) => looksLikeZip(entry) || looksLikeImage(entry),
-    )
-    const blobs = await Promise.all(
-      names.map((name) =>
-        looksLikeImage(name)
-          ? entries[name].blob("image/*")
-          : entries[name].blob("application/zip"),
-      ),
-    )
-    const files = blobs.map(
-      (blob, index) =>
-        new File([blob], names[index], {
-          type: blob.type,
-        }),
-    )
-    const unzippedFiles: FileList = []
-    for await (const file of files) {
-      if (file.name.endsWith(".zip")) {
-        const newFiles = await unzipFile(file, `${displayName}/${file.name}`)
-        unzippedFiles.push(...newFiles)
-      } else {
-        unzippedFiles.push({ file, displayName: `${displayName}/${file.name}` })
-      }
+const extractImageFiles = async (file: File, displayName: string) => {
+  const entries = await extractArchive(file, displayName)
+  const imageFiles: FileList = []
+  for (const entry of entries) {
+    // Tar archives often store paths as "./001.jpg"
+    const path = entry.path.replace(/^(\.?\/)+/, "")
+    if (isMacMetadata(path)) continue
+    if (isArchive(path)) {
+      const archive = new File([entry.file], path)
+      imageFiles.push(...(await extractImageFiles(archive, `${displayName}/${path}`)))
+      continue
     }
-    return unzippedFiles
+    const type = getImageType(path)
+    if (type) {
+      // libarchive.js doesn't know the type, and SVGs only render with the right one.
+      const image = new File([entry.file], path, { type })
+      imageFiles.push({ file: image, displayName: `${displayName}/${path}` })
+    }
   }
-  return []
+  return imageFiles
 }
 
 export const getImageFiles = async (files: File[], displayNames?: string[]) => {
@@ -66,24 +54,18 @@ export const getImageFiles = async (files: File[], displayNames?: string[]) => {
     file,
   }))
   const filteredFileList = fileList.filter(
-    (item) =>
-      item.file.type.startsWith("image/") || item.file.name.endsWith(".zip"),
+    (item) => item.file.type.startsWith("image/") || isArchive(item.file.name),
   )
-  const unzippedFileList: FileList = []
-  for await (const fileListItem of filteredFileList) {
-    if (fileListItem.file.name.endsWith(".zip")) {
-      const newFileList = await unzipFile(
-        fileListItem.file,
-        fileListItem.displayName,
-      )
-      unzippedFileList.push(...newFileList)
+  const imageFileList: FileList = []
+  for (const fileListItem of filteredFileList) {
+    if (isArchive(fileListItem.file.name)) {
+      const newFileList = await extractImageFiles(fileListItem.file, fileListItem.displayName)
+      imageFileList.push(...newFileList)
     } else {
-      unzippedFileList.push(fileListItem)
+      imageFileList.push(fileListItem)
     }
   }
-  return unzippedFileList.sort((a, b) =>
-    a.displayName.localeCompare(b.displayName),
-  )
+  return imageFileList.sort((a, b) => a.displayName.localeCompare(b.displayName))
 }
 
 export const getImageFilesFromDataTransfer = async (

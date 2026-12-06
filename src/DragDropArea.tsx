@@ -5,7 +5,10 @@ import { useMediaQuery } from "usehooks-ts"
 import PictureIcon from "./PictureIcon"
 import Spinner from "./Spinner"
 import { FileList } from "./types/FileList"
+import { ARCHIVE_EXTENSIONS, ArchiveError } from "./utils/archive"
 import { getImageFiles, getImageFilesFromDataTransfer } from "./utils/getImageFiles"
+
+const ACCEPTED_FILES = ["image/*", ...ARCHIVE_EXTENSIONS].join(",")
 
 interface DragDropAreaProps {
   setFileList: React.Dispatch<React.SetStateAction<FileList>>
@@ -17,6 +20,19 @@ const DragDropArea: React.FC<DragDropAreaProps> = ({ setFileList }) => {
   const [loading, setLoading] = useState(false)
   const { t } = useTranslation()
   const smallScreen = useMediaQuery("(max-width: 640px), (max-height: 640px)")
+
+  const showError = (error: unknown) => {
+    console.error(error)
+    if (error instanceof ArchiveError) {
+      const message =
+        error.reason === "tooLarge"
+          ? "dragDropArea.archiveTooLarge"
+          : "dragDropArea.cannotOpenArchive"
+      alert(t(message, { name: error.displayName }))
+    } else {
+      alert(error instanceof Error ? error.message : error)
+    }
+  }
 
   const handleDragEnter = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault()
@@ -43,8 +59,7 @@ const DragDropArea: React.FC<DragDropAreaProps> = ({ setFileList }) => {
       if (imageFileList.length === 0) throw new Error(t("dragDropArea.noImageFilesFound"))
       setFileList(imageFileList)
     } catch (error) {
-      alert(error instanceof Error ? error.message : error)
-      console.error(error)
+      showError(error)
     } finally {
       setLoading(false)
     }
@@ -63,8 +78,7 @@ const DragDropArea: React.FC<DragDropAreaProps> = ({ setFileList }) => {
       if (imageFileList.length === 0) throw new Error(t("dragDropArea.noImageFilesFound"))
       setFileList(imageFileList)
     } catch (error) {
-      alert(error instanceof Error ? error.message : error)
-      console.error(error)
+      showError(error)
     } finally {
       setLoading(false)
     }
@@ -90,7 +104,7 @@ const DragDropArea: React.FC<DragDropAreaProps> = ({ setFileList }) => {
         <input
           type="file"
           multiple
-          accept="image/*, .zip"
+          accept={ACCEPTED_FILES}
           hidden
           ref={fileInputRef}
           onChange={handleFileInputChange}

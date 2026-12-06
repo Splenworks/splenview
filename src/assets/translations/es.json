@@ -5,8 +5,10 @@
   "dragDropArea": {
     "dropHere": "Suelta aquí",
     "mainMessage": "¡Arrastra y suelta cualquier archivo de <u>imagen</u> aquí!",
-    "subMessage": "También puedes soltar <u>archivos zip</u> o <u>carpetas</u>.",
+    "subMessage": "También puedes soltar <u>archivos comprimidos</u> (zip, rar, 7z, tar, cbz, cbr…) o <u>carpetas</u>.",
     "noImageFilesFound": "No se encontraron archivos de imagen.",
+    "archiveTooLarge": "\"{{name}}\" es demasiado grande para abrirse. Los archivos comprimidos deben ocupar menos de 2 GB.",
+    "cannotOpenArchive": "No se pudo abrir \"{{name}}\". Puede estar dañado, protegido con contraseña o en un formato no compatible.",
     "neverStoreYourData": "Nunca almacenamos tus archivos en nuestro servidor."
   },
   "footer": {

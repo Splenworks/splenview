@@ -17,4 +17,9 @@ export default defineConfig({
   define: {
     APP_VERSION: JSON.stringify(process.env.npm_package_version),
   },
+  optimizeDeps: {
+    // libarchive.js's worker loads libarchive.wasm from its own folder, so the dev server must
+    // serve it from node_modules instead of pre-bundling it into node_modules/.vite.
+    exclude: ["libarchive.js"],
+  },
 })

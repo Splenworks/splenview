@@ -3445,6 +3445,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"comlink@npm:^4.4.1":
+  version: 4.4.2
+  resolution: "comlink@npm:4.4.2"
+  checksum: 10c0/38aa1f455cf08e94aaa8fc494fd203cc0ef02ece6c21404b7931ce17567e8a72deacddab98aa5650cfd78332ff24c34610586f6fb27fd19dc77e753ed1980deb
+  languageName: node
+  linkType: hard
+
 "commander@npm:^2.20.0":
   version: 2.20.3
   resolution: "commander@npm:2.20.3"
@@ -5239,6 +5246,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"libarchive.js@npm:^2.0.2":
+  version: 2.0.2
+  resolution: "libarchive.js@npm:2.0.2"
+  dependencies:
+    comlink: "npm:^4.4.1"
+  checksum: 10c0/2f373d0b1e04f0413a7e2a2d8bd5029dac558d4697b9751cf9e6fdfa1075e0458ceac16a627eace634661e4bfe95a112229af4775f23b71937820729da0666ee
+  languageName: node
+  linkType: hard
+
 "lightningcss-android-arm64@npm:1.32.0":
   version: 1.32.0
   resolution: "lightningcss-android-arm64@npm:1.32.0"
@@ -6741,6 +6757,7 @@ __metadata:
     globals: "npm:^17.13.0"
     i18next: "npm:^25.10.10"
     i18next-browser-languagedetector: "npm:^8.2.3"
+    libarchive.js: "npm:^2.0.2"
     prettier: "npm:^3.9.10"
     prettier-plugin-tailwindcss: "npm:^0.7.4"
     pretty-quick: "npm:^4.2.2"
@@ -6752,7 +6769,6 @@ __metadata:
     tailwind-merge: "npm:^3.7.0"
     tailwindcss: "npm:^4.3.3"
     typescript: "npm:^5.9.3"
-    unzipit: "npm:^1.4.3"
     usehooks-ts: "npm:^3.1.1"
     vite: "npm:^7.3.7"
     vite-plugin-commit-hash: "npm:^1.0.8"
@@ -7237,15 +7253,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"unzipit@npm:^1.4.3":
-  version: 1.4.3
-  resolution: "unzipit@npm:1.4.3"
-  dependencies:
-    uzip-module: "npm:^1.0.2"
-  checksum: 10c0/6f710615aaafb6283d5f489950e54d158deaa1c8757ba486d98ddc76f3ae3b7eab24cd24017185dd5f4edcd2df43b04431bca009538d4116c60229b60db8dd3b
-  languageName: node
-  linkType: hard
-
 "upath@npm:^1.2.0":
   version: 1.2.0
   resolution: "upath@npm:1.2.0"
@@ -7293,13 +7300,6 @@ __metadata:
   peerDependencies:
     react: ^16.8.0  || ^17 || ^18 || ^19 || ^19.0.0-rc
   checksum: 10c0/8bbebf52b063f2e705eb27364f08ec2eff987b9e8d28d82a28248652dd89ef53cb514e1f2ee1cbc6ac6e083a8dce86310301c3e92a99902b98c32a26381202d7
-  languageName: node
-  linkType: hard
-
-"uzip-module@npm:^1.0.2":
-  version: 1.0.3
-  resolution: "uzip-module@npm:1.0.3"
-  checksum: 10c0/206e09cf620aa178e5d8ab20425d1a4f4484de9a86673e8a5913087b7b0febb12d49a22b15574a3c5b0c9d911a0d600c9f51651de2a78ffbc6e0345b8ef3af8d
   languageName: node
   linkType: hard
 

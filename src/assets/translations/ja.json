@@ -5,8 +5,10 @@
   "dragDropArea": {
     "dropHere": "ここにドロップしてください",
     "mainMessage": "ここに<u>イメージ</u>ファイルをドロップしてください！",
-    "subMessage": "複数の<u>zipファイル</u>や、<u>フォルダ</u>も可能です。",
+    "subMessage": "複数の<u>圧縮ファイル</u>（zip、rar、7z、tar、cbz、cbr…）や、<u>フォルダ</u>も可能です。",
     "noImageFilesFound": "イメージファイルが見つかりません。",
+    "archiveTooLarge": "「{{name}}」はサイズが大きすぎるため開けません。圧縮ファイルは2GB未満にしてください。",
+    "cannotOpenArchive": "「{{name}}」を開けませんでした。ファイルが破損しているか、パスワードで保護されているか、対応していない形式の可能性があります。",
     "neverStoreYourData": "お客様のデータをサーバに保存することは決してありません。"
   },
   "footer": {
