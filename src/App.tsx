@@ -58,7 +58,9 @@ function App() {
       setInfoMode(false)
       setReadyToExit(false)
     } else if (!readyToExit) {
-      alert(t("messages.reachedEnd"))
+      if (fileList.length > 1) {
+        alert(t("messages.reachedEnd"))
+      }
       setReadyToExit(true)
       setInfoMode(true)
     } else {
@@ -72,13 +74,15 @@ function App() {
       setInfoMode(false)
       setReadyToExit(false)
     } else if (!readyToExit) {
-      alert(t("messages.reachedBeginning"))
+      if (fileList.length > 1) {
+        alert(t("messages.reachedBeginning"))
+      }
       setReadyToExit(true)
       setInfoMode(true)
     } else {
       initialize()
     }
-  }, [initialize, currentIndex, readyToExit, t])
+  }, [initialize, currentIndex, fileList, readyToExit, t])
 
   useEffect(() => {
     const handleContextmenu = (e: MouseEvent) => {
