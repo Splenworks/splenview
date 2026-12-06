@@ -37,6 +37,7 @@ const FileInfo: React.FC<FileInfoProps> = ({
   } | null>(null)
 
   useEffect(() => {
+    if (!file.type.startsWith("image/")) return
     let isActive = true
     const objectUrl = URL.createObjectURL(file)
     const image = new Image()

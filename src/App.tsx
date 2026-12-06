@@ -13,6 +13,7 @@ import { FileList } from "./types/FileList"
 import { hashCode } from "./utils/hashCode"
 import { isMac } from "./utils/isMac"
 import { parseJsonObj } from "./utils/parseJsonObj"
+import { closePdfs } from "./utils/pdf"
 
 function App() {
   const [fileList, setFileList] = useState<FileList>([])
@@ -157,6 +158,8 @@ function App() {
     toggleFullScreen,
   ])
 
+  useEffect(() => () => closePdfs(fileList), [fileList])
+
   useEffect(() => {
     if (fileList.length === 0) return
     setExited(false)
@@ -227,7 +230,7 @@ function App() {
   if (readMode) {
     return (
       <>
-        <ImageViewer file={fileList[currentIndex].file} />
+        <ImageViewer fileList={fileList} index={currentIndex} />
         {infoMode ? (
           <FileInfo
             fileName={fileList[currentIndex].displayName}

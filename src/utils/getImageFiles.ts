@@ -1,7 +1,7 @@
 import { FileList } from "../types/FileList"
 import { extractArchive, isArchive } from "./archive"
 import { getAllFileEntries } from "./getAllFileEntries"
-import { isPdf, renderPdfPages } from "./pdf"
+import { closePdfs, isPdf, openPdf } from "./pdf"
 
 const IMAGE_TYPES = new Map([
   [".jpg", "image/jpeg"],
@@ -20,23 +20,23 @@ const getImageType = (fileName: string) => {
   return IMAGE_TYPES.get(fileName.slice(extensionIndex).toLowerCase())
 }
 
-// Metadata macOS adds to archives: a __MACOSX folder in zips, "._" AppleDouble files in tars.
 const isMacMetadata = (path: string) =>
   path.startsWith("__MACOSX") || path.slice(path.lastIndexOf("/") + 1).startsWith("._")
 
 const isArchiveOrPdf = (fileName: string) => isArchive(fileName) || isPdf(fileName)
 
-const extractImageFiles = async (file: File, displayName: string): Promise<FileList> => {
-  if (isPdf(file.name)) return renderPdfPages(file, displayName)
+const extractImageFiles = async (file: File, displayName: string, imageFiles: FileList) => {
+  if (isPdf(file.name)) {
+    imageFiles.push(...(await openPdf(file, displayName)))
+    return
+  }
   const entries = await extractArchive(file, displayName)
-  const imageFiles: FileList = []
   for (const entry of entries) {
-    // Tar archives often store paths as "./001.jpg"
     const path = entry.path.replace(/^(\.?\/)+/, "")
     if (isMacMetadata(path)) continue
     if (isArchiveOrPdf(path)) {
       const innerFile = new File([entry.file], path)
-      imageFiles.push(...(await extractImageFiles(innerFile, `${displayName}/${path}`)))
+      await extractImageFiles(innerFile, `${displayName}/${path}`, imageFiles)
       continue
     }
     const type = getImageType(path)
@@ -46,7 +46,6 @@ const extractImageFiles = async (file: File, displayName: string): Promise<FileL
       imageFiles.push({ file: image, displayName: `${displayName}/${path}` })
     }
   }
-  return imageFiles
 }
 
 export const getImageFiles = async (files: File[], displayNames?: string[]) => {
@@ -61,13 +60,17 @@ export const getImageFiles = async (files: File[], displayNames?: string[]) => {
     (item) => item.file.type.startsWith("image/") || isArchiveOrPdf(item.file.name),
   )
   const imageFileList: FileList = []
-  for (const fileListItem of filteredFileList) {
-    if (isArchiveOrPdf(fileListItem.file.name)) {
-      const newFileList = await extractImageFiles(fileListItem.file, fileListItem.displayName)
-      imageFileList.push(...newFileList)
-    } else {
-      imageFileList.push(fileListItem)
+  try {
+    for (const fileListItem of filteredFileList) {
+      if (isArchiveOrPdf(fileListItem.file.name)) {
+        await extractImageFiles(fileListItem.file, fileListItem.displayName, imageFileList)
+      } else {
+        imageFileList.push(fileListItem)
+      }
     }
+  } catch (error) {
+    closePdfs(imageFileList)
+    throw error
   }
   return imageFileList.sort((a, b) => a.displayName.localeCompare(b.displayName))
 }

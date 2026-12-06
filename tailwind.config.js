@@ -10,11 +10,16 @@ export default {
       },
       animation: {
         shimmer: "shimmer 5s infinite",
+        "delayed-fade-in": "fade-in 200ms 300ms both",
       },
       keyframes: {
         shimmer: {
           "0%": { backgroundPosition: "-200% 0" },
           "100%": { backgroundPosition: "200% 0" },
+        },
+        "fade-in": {
+          "0%": { opacity: "0" },
+          "100%": { opacity: "1" },
         },
       },
     },
