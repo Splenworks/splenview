@@ -1,6 +1,7 @@
 import { FileList } from "../types/FileList"
 import { extractArchive, isArchive } from "./archive"
 import { getAllFileEntries } from "./getAllFileEntries"
+import { isPdf, renderPdfPages } from "./pdf"
 
 const IMAGE_TYPES = new Map([
   [".jpg", "image/jpeg"],
@@ -23,16 +24,19 @@ const getImageType = (fileName: string) => {
 const isMacMetadata = (path: string) =>
   path.startsWith("__MACOSX") || path.slice(path.lastIndexOf("/") + 1).startsWith("._")
 
-const extractImageFiles = async (file: File, displayName: string) => {
+const isArchiveOrPdf = (fileName: string) => isArchive(fileName) || isPdf(fileName)
+
+const extractImageFiles = async (file: File, displayName: string): Promise<FileList> => {
+  if (isPdf(file.name)) return renderPdfPages(file, displayName)
   const entries = await extractArchive(file, displayName)
   const imageFiles: FileList = []
   for (const entry of entries) {
     // Tar archives often store paths as "./001.jpg"
     const path = entry.path.replace(/^(\.?\/)+/, "")
     if (isMacMetadata(path)) continue
-    if (isArchive(path)) {
-      const archive = new File([entry.file], path)
-      imageFiles.push(...(await extractImageFiles(archive, `${displayName}/${path}`)))
+    if (isArchiveOrPdf(path)) {
+      const innerFile = new File([entry.file], path)
+      imageFiles.push(...(await extractImageFiles(innerFile, `${displayName}/${path}`)))
       continue
     }
     const type = getImageType(path)
@@ -54,11 +58,11 @@ export const getImageFiles = async (files: File[], displayNames?: string[]) => {
     file,
   }))
   const filteredFileList = fileList.filter(
-    (item) => item.file.type.startsWith("image/") || isArchive(item.file.name),
+    (item) => item.file.type.startsWith("image/") || isArchiveOrPdf(item.file.name),
   )
   const imageFileList: FileList = []
   for (const fileListItem of filteredFileList) {
-    if (isArchive(fileListItem.file.name)) {
+    if (isArchiveOrPdf(fileListItem.file.name)) {
       const newFileList = await extractImageFiles(fileListItem.file, fileListItem.displayName)
       imageFileList.push(...newFileList)
     } else {

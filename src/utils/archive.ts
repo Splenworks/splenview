@@ -1,4 +1,5 @@
 import { Archive } from "libarchive.js"
+import { OpenFileError } from "./OpenFileError"
 
 /** Archive formats we open, followed by their comic book counterparts. */
 export const ARCHIVE_EXTENSIONS = [".zip", ".rar", ".7z", ".tar", ".cbz", ".cbr", ".cb7", ".cbt"]
@@ -14,20 +15,6 @@ export const isArchive = (fileName: string) => {
   return ARCHIVE_EXTENSIONS.some((extension) => lowerCaseFileName.endsWith(extension))
 }
 
-export class ArchiveError extends Error {
-  readonly displayName: string
-  readonly reason: "tooLarge" | "cannotOpen"
-  readonly cause: unknown
-
-  constructor(displayName: string, reason: ArchiveError["reason"], cause?: unknown) {
-    super(`Cannot open ${displayName} (${reason})`)
-    this.name = "ArchiveError"
-    this.displayName = displayName
-    this.reason = reason
-    this.cause = cause
-  }
-}
-
 export type ArchiveEntry = {
   /** Path of the entry inside the archive, e.g. "chapter 1/001.jpg" */
   path: string
@@ -36,7 +23,7 @@ export type ArchiveEntry = {
 
 /** Extracts every file of a zip, rar, 7z or tar archive in a web worker running libarchive (WebAssembly). */
 export const extractArchive = async (file: File, displayName: string): Promise<ArchiveEntry[]> => {
-  if (file.size >= MAX_ARCHIVE_SIZE) throw new ArchiveError(displayName, "tooLarge")
+  if (file.size >= MAX_ARCHIVE_SIZE) throw new OpenFileError(displayName, "tooLarge")
 
   const worker = new Worker(new URL("../workers/libarchive.worker.ts", import.meta.url), {
     type: "module",
@@ -58,7 +45,7 @@ export const extractArchive = async (file: File, displayName: string): Promise<A
     const files: Array<{ file: File; path: string }> = await archive.getFilesArray()
     return files.map(({ file, path }) => ({ path: path + file.name, file }))
   } catch (error) {
-    throw new ArchiveError(displayName, "cannotOpen", error)
+    throw new OpenFileError(displayName, "cannotOpen", error)
   } finally {
     // Frees the worker's copy of the archive.
     worker.terminate()

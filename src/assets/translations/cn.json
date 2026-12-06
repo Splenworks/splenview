@@ -5,10 +5,10 @@
   "dragDropArea": {
     "dropHere": "拖放到此处",
     "mainMessage": "将任何 <u>图片</u> 文件拖放到这里！",
-    "subMessage": "你也可以拖放 <u>压缩文件</u>（zip、rar、7z、tar、cbz、cbr…）或 <u>文件夹</u>。",
+    "subMessage": "你也可以拖放 <u>压缩文件</u>（zip、rar、7z、tar、cbz、cbr…）、<u>PDF</u> 或 <u>文件夹</u>。",
     "noImageFilesFound": "未找到图片文件。",
     "archiveTooLarge": "“{{name}}”太大，无法打开。压缩文件必须小于 2 GB。",
-    "cannotOpenArchive": "无法打开“{{name}}”。文件可能已损坏、受密码保护或格式不受支持。",
+    "cannotOpenFile": "无法打开“{{name}}”。文件可能已损坏、受密码保护或格式不受支持。",
     "neverStoreYourData": "我们绝不会将你的文件存储在服务器上。"
   },
   "footer": {

@@ -5,10 +5,11 @@ import { useMediaQuery } from "usehooks-ts"
 import PictureIcon from "./PictureIcon"
 import Spinner from "./Spinner"
 import { FileList } from "./types/FileList"
-import { ARCHIVE_EXTENSIONS, ArchiveError } from "./utils/archive"
+import { ARCHIVE_EXTENSIONS } from "./utils/archive"
 import { getImageFiles, getImageFilesFromDataTransfer } from "./utils/getImageFiles"
+import { OpenFileError } from "./utils/OpenFileError"
 
-const ACCEPTED_FILES = ["image/*", ...ARCHIVE_EXTENSIONS].join(",")
+const ACCEPTED_FILES = ["image/*", ...ARCHIVE_EXTENSIONS, ".pdf"].join(",")
 
 interface DragDropAreaProps {
   setFileList: React.Dispatch<React.SetStateAction<FileList>>
@@ -23,11 +24,9 @@ const DragDropArea: React.FC<DragDropAreaProps> = ({ setFileList }) => {
 
   const showError = (error: unknown) => {
     console.error(error)
-    if (error instanceof ArchiveError) {
+    if (error instanceof OpenFileError) {
       const message =
-        error.reason === "tooLarge"
-          ? "dragDropArea.archiveTooLarge"
-          : "dragDropArea.cannotOpenArchive"
+        error.reason === "tooLarge" ? "dragDropArea.archiveTooLarge" : "dragDropArea.cannotOpenFile"
       alert(t(message, { name: error.displayName }))
     } else {
       alert(error instanceof Error ? error.message : error)

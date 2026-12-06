@@ -5,10 +5,10 @@
   "dragDropArea": {
     "dropHere": "Drop here",
     "mainMessage": "Drag and drop any <u>image</u> files here!",
-    "subMessage": "You can drop <u>archives</u> (zip, rar, 7z, tar, cbz, cbr…) or <u>folders</u> too.",
+    "subMessage": "You can drop <u>archives</u> (zip, rar, 7z, tar, cbz, cbr…), <u>PDFs</u> or <u>folders</u> too.",
     "noImageFilesFound": "No image files found.",
     "archiveTooLarge": "\"{{name}}\" is too large to open. Archives must be smaller than 2 GB.",
-    "cannotOpenArchive": "Couldn't open \"{{name}}\". It may be damaged, password-protected, or in an unsupported format.",
+    "cannotOpenFile": "Couldn't open \"{{name}}\". It may be damaged, password-protected, or in an unsupported format.",
     "neverStoreYourData": "We never store your files on our server."
   },
   "footer": {
