@@ -16,9 +16,7 @@
   },
   "messages": {
     "reachedEnd": "你已到达列表末尾。",
-    "reachedBeginning": "你已到达列表开头。",
-    "pressTab": "按 [Tab] 键查看更多信息。",
-    "longTouch": "长按任意位置 1 秒钟以查看更多信息。"
+    "reachedBeginning": "你已到达列表开头。"
   },
   "others": {
     "ad": "广告",

@@ -16,9 +16,7 @@
   },
   "messages": {
     "reachedEnd": "Has llegado al final de la lista.",
-    "reachedBeginning": "Has llegado al inicio de la lista.",
-    "pressTab": "Presiona [tab] para mostrar más información.",
-    "longTouch": "Mantén presionado en cualquier parte durante 1 segundo para mostrar más información."
+    "reachedBeginning": "Has llegado al inicio de la lista."
   },
   "others": {
     "ad": "Anuncio",

@@ -2,13 +2,11 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useMediaQuery } from "usehooks-ts"
 import DragDropArea from "./DragDropArea"
-import FileInfo from "./FileInfo"
+import FileInfoOverlay from "./FileInfoOverlay"
 import Footer from "./Footer"
 import Header from "./Header"
 import { useFullScreen } from "./hooks/useFullScreen"
 import ImageViewer from "./ImageViewer"
-import LongTouchDiv from "./LongTouchDiv"
-import PressTab from "./PressTab"
 import { FileList } from "./types/FileList"
 import { hashCode } from "./utils/hashCode"
 import { isMac } from "./utils/isMac"
@@ -19,10 +17,8 @@ function App() {
   const [fileList, setFileList] = useState<FileList>([])
   const [exited, setExited] = useState(false)
   const [currentIndex, setCurrentIndex] = useState(-1)
-  const [infoMode, setInfoMode] = useState(false)
   const [readyToExit, setReadyToExit] = useState(false)
   const { t } = useTranslation()
-  const [showTabMessage, setShowTabMessage] = useState(false)
   const readMode =
     !exited &&
     fileList.length > 0 &&
@@ -39,7 +35,6 @@ function App() {
   const initialize = useCallback(() => {
     setFileList([])
     setCurrentIndex(-1)
-    setInfoMode(false)
     setReadyToExit(false)
   }, [])
 
@@ -47,7 +42,6 @@ function App() {
     if (readyToExit) {
       initialize()
     } else {
-      setInfoMode(false)
       setReadyToExit(false)
       setExited(true)
     }
@@ -56,14 +50,12 @@ function App() {
   const goNext = useCallback(() => {
     if (currentIndex < fileList.length - 1) {
       setCurrentIndex((index) => index + 1)
-      setInfoMode(false)
       setReadyToExit(false)
     } else if (!readyToExit) {
       if (fileList.length > 1) {
         alert(t("messages.reachedEnd"))
       }
       setReadyToExit(true)
-      setInfoMode(true)
     } else {
       initialize()
     }
@@ -72,14 +64,12 @@ function App() {
   const goPrevious = useCallback(() => {
     if (currentIndex > 0) {
       setCurrentIndex((index) => index - 1)
-      setInfoMode(false)
       setReadyToExit(false)
     } else if (!readyToExit) {
       if (fileList.length > 1) {
         alert(t("messages.reachedBeginning"))
       }
       setReadyToExit(true)
-      setInfoMode(true)
     } else {
       initialize()
     }
@@ -117,17 +107,8 @@ function App() {
           goNext()
         } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
           goPrevious()
-        } else if (event.key === "Tab") {
-          event.preventDefault()
-          setInfoMode((mode) => !mode)
         } else if (event.key === "Escape") {
-          if (readyToExit) {
-            initialize()
-          } else if (infoMode) {
-            setInfoMode(false)
-          } else {
-            exit()
-          }
+          exit()
         } else if (event.key === "f" ||
           (isMac && event.metaKey && event.key === "Enter") ||
           (!isMac && event.altKey && event.key === "Enter")) {
@@ -135,8 +116,6 @@ function App() {
           // Command + Enter (Mac)
           // Alt + Enter (Windows)
           toggleFullScreen()
-          setInfoMode(false)
-          setShowTabMessage(false)
         }
       }
     }
@@ -148,13 +127,10 @@ function App() {
   }, [
     fileList,
     currentIndex,
-    readyToExit,
     readMode,
-    infoMode,
     exit,
     goNext,
     goPrevious,
-    initialize,
     toggleFullScreen,
   ])
 
@@ -185,23 +161,6 @@ function App() {
   }, [currentIndex, currentIndexes])
 
   useEffect(() => {
-    setShowTabMessage(false)
-  }, [currentIndex, infoMode])
-
-  useEffect(() => {
-    if (readMode) {
-      setShowTabMessage(true)
-      const hideTimer = setTimeout(() => {
-        setShowTabMessage(false)
-      }, 5000)
-
-      return () => {
-        clearTimeout(hideTimer)
-      }
-    }
-  }, [readMode])
-
-  useEffect(() => {
     if (!readMode) return
     let lastWheelTime = 0
     const handleWheel = (event: WheelEvent) => {
@@ -225,36 +184,21 @@ function App() {
     }
   }, [readMode, goNext, goPrevious])
 
-  const toggleInfoMode = useCallback(() => setInfoMode((prev) => !prev), [])
-
   if (readMode) {
     return (
       <>
         <ImageViewer fileList={fileList} index={currentIndex} />
-        {infoMode ? (
-          <FileInfo
-            fileName={fileList[currentIndex].displayName}
-            file={fileList[currentIndex].file}
-            pageIndex={currentIndex}
-            totalPages={fileList.length}
-            exit={exit}
-            toggleInfoMode={toggleInfoMode}
-          />
-        ) : (
-          <>
-            <LongTouchDiv
-              className="fixed top-0 right-1/2 bottom-0 left-0 opacity-0"
-              onMouseUp={goPrevious}
-              onLongTouched={toggleInfoMode}
-            />
-            <LongTouchDiv
-              className="fixed top-0 right-0 bottom-0 left-1/2 opacity-0"
-              onMouseUp={goNext}
-              onLongTouched={toggleInfoMode}
-            />
-          </>
-        )}
-        {showTabMessage && <PressTab isTouchDevice={isTouchDevice} />}
+        <FileInfoOverlay
+          fileName={fileList[currentIndex].displayName}
+          file={fileList[currentIndex].file}
+          pageIndex={currentIndex}
+          totalPages={fileList.length}
+          keepVisible={readyToExit}
+          exit={exit}
+        >
+          <div className="absolute inset-y-0 left-0 w-1/2" onClick={goPrevious} />
+          <div className="absolute inset-y-0 right-0 w-1/2" onClick={goNext} />
+        </FileInfoOverlay>
       </>
     )
   }
