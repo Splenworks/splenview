@@ -25,9 +25,15 @@ const isMacMetadata = (path: string) =>
 
 const isArchiveOrPdf = (fileName: string) => isArchive(fileName) || isPdf(fileName)
 
-const extractImageFiles = async (file: File, displayName: string, imageFiles: FileList) => {
+const extractImageFiles = async (
+  file: File,
+  displayName: string,
+  imageFiles: FileList,
+  fromArchive = false,
+) => {
   if (isPdf(file.name)) {
-    imageFiles.push(...(await openPdf(file, displayName)))
+    const pages = await openPdf(file, displayName)
+    imageFiles.push(...pages.map((page) => ({ ...page, fromArchive })))
     return
   }
   const entries = await extractArchive(file, displayName)
@@ -36,14 +42,14 @@ const extractImageFiles = async (file: File, displayName: string, imageFiles: Fi
     if (isMacMetadata(path)) continue
     if (isArchiveOrPdf(path)) {
       const innerFile = new File([entry.file], path)
-      await extractImageFiles(innerFile, `${displayName}/${path}`, imageFiles)
+      await extractImageFiles(innerFile, `${displayName}/${path}`, imageFiles, true)
       continue
     }
     const type = getImageType(path)
     if (type) {
       // libarchive.js doesn't know the type, and SVGs only render with the right one.
       const image = new File([entry.file], path, { type })
-      imageFiles.push({ file: image, displayName: `${displayName}/${path}` })
+      imageFiles.push({ file: image, displayName: `${displayName}/${path}`, fromArchive: true })
     }
   }
 }

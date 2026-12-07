@@ -133,9 +133,11 @@ const FileInfoDialog: React.FC<FileInfoDialogProps> = ({ item, onClose }) => {
               </span>
             )}
           </InfoRow>
-          <InfoRow label={t("fileInfo.lastModified")}>
-            {new Date(file.lastModified).toLocaleString()}
-          </InfoRow>
+          {!item.fromArchive && (
+            <InfoRow label={t("fileInfo.lastModified")}>
+              {new Date(file.lastModified).toLocaleString()}
+            </InfoRow>
+          )}
         </dl>
       </div>
     </dialog>
