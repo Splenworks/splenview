@@ -1,8 +1,9 @@
 import { ArrowUturnLeftIcon } from "@heroicons/react/16/solid"
-import React from "react"
+import React, { useState } from "react"
 import { useTranslation } from "react-i18next"
-import DarkModeSwitch from "./DarkModeSwitch"
-import LanguageSelect from "./LanguageSelect"
+import SettingsIcon from "./assets/icons/settings.svg?react"
+import SettingsDialog from "./SettingsDialog"
+import Tooltip from "./Tooltip"
 
 interface HeaderProps {
   exited: boolean
@@ -11,6 +12,7 @@ interface HeaderProps {
 
 const Header: React.FC<HeaderProps> = ({ exited, goBack }) => {
   const { t } = useTranslation()
+  const [settingsOpen, setSettingsOpen] = useState(false)
   return (
     <header className="absolute left-0 right-0 top-0 bg-white dark:bg-neutral-900">
       <div className="mx-8 flex h-16 items-center justify-center md:mx-16">
@@ -31,11 +33,20 @@ const Header: React.FC<HeaderProps> = ({ exited, goBack }) => {
           <span className="bg-linear-to-r from-pink-700 to-pink-900 dark:from-pink-700 dark:to-pink-500 text-transparent bg-clip-text">Splen</span>
           View
         </p>
-        <div className="flex flex-1 items-center justify-end gap-1">
-          <LanguageSelect />
-          <DarkModeSwitch />
+        <div className="flex flex-1 justify-end">
+          {/* Beside the button: below it, the drop area would cover it. */}
+          <Tooltip text={t("settings.title")} place="left">
+            <button
+              aria-label={t("settings.title")}
+              className="-mr-2 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full text-black transition-colors duration-300 ease-in-out hover:bg-neutral-200 dark:text-white dark:hover:bg-neutral-700"
+              onClick={() => setSettingsOpen(true)}
+            >
+              <SettingsIcon className="h-6 w-6" />
+            </button>
+          </Tooltip>
         </div>
       </div>
+      {settingsOpen && <SettingsDialog onClose={() => setSettingsOpen(false)} />}
     </header>
   )
 }

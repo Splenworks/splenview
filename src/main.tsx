@@ -9,8 +9,8 @@ import jaTranslation from "./assets/translations/ja.json"
 import koTranslation from "./assets/translations/ko.json"
 import esTranslation from "./assets/translations/es.json"
 import cnTranslation from "./assets/translations/cn.json"
-import { DarkmodeProvider } from "./providers/DarkmodeProvider.tsx"
 import { FullScreenProvider } from "./providers/FullScreenProvider.tsx"
+import { SettingsProvider } from "./providers/SettingsProvider.tsx"
 import "./index.css"
 
 i18n
@@ -42,10 +42,10 @@ i18n
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <DarkmodeProvider>
+    <SettingsProvider>
       <FullScreenProvider>
         <App />
       </FullScreenProvider>
-    </DarkmodeProvider>
+    </SettingsProvider>
   </StrictMode>,
 )

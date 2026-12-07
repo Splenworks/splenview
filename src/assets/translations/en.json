@@ -29,13 +29,40 @@
     "bytes": "{{bytes}} bytes",
     "lastModified": "Last Modified"
   },
+  "settings": {
+    "title": "Settings",
+    "theme": "Theme",
+    "themes": {
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "language": "Language",
+    "readingDirection": "Reading direction",
+    "readingDirections": {
+      "ltr": "Left to right",
+      "rtl": "Right to left"
+    },
+    "fitMode": "Image size",
+    "fitModes": {
+      "screen": "Fit to screen",
+      "width": "Fit to width",
+      "original": "Original size"
+    },
+    "enlargeSmallImages": "Enlarge small images",
+    "wheelNavigation": "Turn pages with mouse wheel",
+    "wheelNavigations": {
+      "on": "On",
+      "reversed": "Reversed",
+      "off": "Off"
+    }
+  },
   "others": {
     "ad": "Ad",
     "close": "Close",
     "exit": "Exit",
     "fullscreen": "Fullscreen",
     "exitFullscreen": "Exit Fullscreen",
-    "info": "Info",
-    "toggleDarkMode": "Toggle Dark Mode"
+    "info": "Info"
   }
 }

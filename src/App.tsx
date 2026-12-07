@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react"
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { useTranslation } from "react-i18next"
 import { useMediaQuery } from "usehooks-ts"
 import DragDropArea from "./DragDropArea"
@@ -6,12 +6,20 @@ import FileInfoOverlay from "./FileInfoOverlay"
 import Footer from "./Footer"
 import Header from "./Header"
 import { useFullScreen } from "./hooks/useFullScreen"
+import { useSettings } from "./hooks/useSettings"
 import ImageViewer from "./ImageViewer"
 import { FileList } from "./types/FileList"
 import { hashCode } from "./utils/hashCode"
 import { isMac } from "./utils/isMac"
 import { parseJsonObj } from "./utils/parseJsonObj"
 import { closePdfs } from "./utils/pdf"
+import { canScroll, isScrollable } from "./utils/scroll"
+
+/** How much of the screen the arrow keys and Space scroll an image taller than it by. */
+const KEY_SCROLL_PORTION = 0.8
+
+/** How long the wheel rests between gestures, such as a flick on a trackpad. */
+const WHEEL_GESTURE_PAUSE_MS = 300
 
 function App() {
   const [fileList, setFileList] = useState<FileList>([])
@@ -26,6 +34,10 @@ function App() {
     currentIndex >= 0
   const isTouchDevice = useMediaQuery("(pointer: coarse)")
   const { toggleFullScreen } = useFullScreen()
+  const { readingDirection, wheelNavigation } = useSettings()
+  const scrollerRef = useRef<HTMLDivElement>(null)
+  // Kept across page turns, which add the wheel handler again.
+  const wheelRef = useRef({ lastEventTime: 0, lastTurnTime: 0, scrolled: false, turned: false })
 
   const currentIndexes = useMemo(
     () => parseJsonObj(localStorage.getItem("currentIndexes")),
@@ -97,16 +109,38 @@ function App() {
   )
 
   useEffect(() => {
+    // Pages are read towards the left in right-to-left order.
+    const nextKey = readingDirection === "rtl" ? "ArrowLeft" : "ArrowRight"
+    const previousKey = readingDirection === "rtl" ? "ArrowRight" : "ArrowLeft"
+
+    /** Scrolls an image taller than the screen, or turns the page at its end. */
+    const scrollOrTurn = (forward: boolean) => {
+      const scroller = scrollerRef.current
+      const direction = forward ? 1 : -1
+      if (scroller && canScroll(scroller, true, direction)) {
+        const top = direction * scroller.clientHeight * KEY_SCROLL_PORTION
+        scroller.scrollBy({ top, behavior: "smooth" })
+      } else if (forward) {
+        goNext()
+      } else {
+        goPrevious()
+      }
+    }
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (fileList.length > 0 && readMode) {
-        if (
-          event.key === "ArrowRight" ||
-          event.key === "ArrowDown" ||
-          event.key === " "
-        ) {
+        // The browser would scroll the image too.
+        if ([nextKey, previousKey, "ArrowDown", "ArrowUp", " "].includes(event.key)) {
+          event.preventDefault()
+        }
+        if (event.key === nextKey) {
           goNext()
-        } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+        } else if (event.key === previousKey) {
           goPrevious()
+        } else if (event.key === "ArrowDown" || event.key === " ") {
+          scrollOrTurn(true)
+        } else if (event.key === "ArrowUp") {
+          scrollOrTurn(false)
         } else if (event.key === "Escape") {
           exit()
         } else if (event.key === "f" ||
@@ -128,6 +162,7 @@ function App() {
     fileList,
     currentIndex,
     readMode,
+    readingDirection,
     exit,
     goNext,
     goPrevious,
@@ -161,44 +196,84 @@ function App() {
   }, [currentIndex, currentIndexes])
 
   useEffect(() => {
-    if (!readMode) return
-    let lastWheelTime = 0
+    if (!readMode || wheelNavigation === "off") return
+    const wheel = wheelRef.current
     const handleWheel = (event: WheelEvent) => {
+      const now = Date.now()
+      if (now - wheel.lastEventTime > WHEEL_GESTURE_PAUSE_MS) {
+        wheel.scrolled = false
+        wheel.turned = false
+      }
+      wheel.lastEventTime = now
       const deltaX = event.deltaX
       const deltaY = event.deltaY
+      const vertical = Math.abs(deltaY) >= Math.abs(deltaX)
+      const delta = vertical ? deltaY : deltaX
+      const scroller = scrollerRef.current
+      // An image larger than the screen scrolls, and the next gesture past its end turns the page.
+      const scrollable = scroller !== null && isScrollable(scroller, vertical)
+      if (scrollable) {
+        if (wheel.turned) {
+          // The gesture that turned the page doesn't scroll the next one.
+          event.preventDefault()
+          return
+        }
+        if (canScroll(scroller, vertical, delta)) {
+          wheel.scrolled = true
+          return
+        }
+        if (wheel.scrolled) return
+      }
       if (Math.abs(deltaX) < 30 && Math.abs(deltaY) < 30) return
-      const now = Date.now()
-      if (now - lastWheelTime < 200) return
-      lastWheelTime = now
-      const dominantDelta = Math.abs(deltaX) > Math.abs(deltaY) ? deltaX : deltaY
-      if (dominantDelta > 0) {
+      if (now - wheel.lastTurnTime < 200) return
+      wheel.lastTurnTime = now
+      wheel.turned = true
+      if (scrollable) event.preventDefault()
+      let forward = delta > 0
+      // Pages are read towards the left in right-to-left order.
+      if (!vertical && readingDirection === "rtl") forward = !forward
+      // Past the end of an image, the page turns the way it was scrolling.
+      if (!scrollable && wheelNavigation === "reversed") forward = !forward
+      if (forward) {
         goNext()
-      } else if (dominantDelta < 0) {
+      } else {
         goPrevious()
       }
     }
 
-    window.addEventListener("wheel", handleWheel, { passive: true })
+    window.addEventListener("wheel", handleWheel, { passive: false })
     return () => {
       window.removeEventListener("wheel", handleWheel)
     }
-  }, [readMode, goNext, goPrevious])
+  }, [readMode, wheelNavigation, readingDirection, goNext, goPrevious])
+
+  const handleViewerClick = (event: React.MouseEvent) => {
+    // Clicking the side pages are read towards turns to the next page.
+    const clickedLeft = event.clientX < window.innerWidth / 2
+    const forward = readingDirection === "rtl" ? clickedLeft : !clickedLeft
+    if (forward) {
+      goNext()
+    } else {
+      goPrevious()
+    }
+  }
 
   if (readMode) {
     return (
-      <>
-        <ImageViewer fileList={fileList} index={currentIndex} />
-        <FileInfoOverlay
-          item={fileList[currentIndex]}
-          pageIndex={currentIndex}
-          totalPages={fileList.length}
-          keepVisible={readyToExit}
-          exit={exit}
-        >
-          <div className="absolute inset-y-0 left-0 w-1/2" onClick={goPrevious} />
-          <div className="absolute inset-y-0 right-0 w-1/2" onClick={goNext} />
-        </FileInfoOverlay>
-      </>
+      <FileInfoOverlay
+        item={fileList[currentIndex]}
+        pageIndex={currentIndex}
+        totalPages={fileList.length}
+        keepVisible={readyToExit}
+        exit={exit}
+      >
+        <ImageViewer
+          fileList={fileList}
+          index={currentIndex}
+          scrollerRef={scrollerRef}
+          onClick={handleViewerClick}
+        />
+      </FileInfoOverlay>
     )
   }
 

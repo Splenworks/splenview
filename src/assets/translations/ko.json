@@ -29,13 +29,40 @@
     "bytes": "{{bytes}}바이트",
     "lastModified": "수정한 날짜"
   },
+  "settings": {
+    "title": "설정",
+    "theme": "테마",
+    "themes": {
+      "system": "시스템",
+      "light": "라이트",
+      "dark": "다크"
+    },
+    "language": "언어",
+    "readingDirection": "읽는 방향",
+    "readingDirections": {
+      "ltr": "왼쪽에서 오른쪽",
+      "rtl": "오른쪽에서 왼쪽"
+    },
+    "fitMode": "이미지 크기",
+    "fitModes": {
+      "screen": "화면에 맞춤",
+      "width": "너비에 맞춤",
+      "original": "원본 크기"
+    },
+    "enlargeSmallImages": "작은 이미지 확대",
+    "wheelNavigation": "마우스 휠로 페이지 넘기기",
+    "wheelNavigations": {
+      "on": "켜짐",
+      "reversed": "반대 방향",
+      "off": "꺼짐"
+    }
+  },
   "others": {
     "ad": "광고",
     "close": "닫기",
     "exit": "나가기",
     "fullscreen": "전체화면",
     "exitFullscreen": "전체화면 나가기",
-    "info": "정보",
-    "toggleDarkMode": "다크 모드 전환"
+    "info": "정보"
   }
 }

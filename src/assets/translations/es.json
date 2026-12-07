@@ -29,13 +29,40 @@
     "bytes": "{{bytes}} bytes",
     "lastModified": "Última modificación"
   },
+  "settings": {
+    "title": "Ajustes",
+    "theme": "Tema",
+    "themes": {
+      "system": "Sistema",
+      "light": "Claro",
+      "dark": "Oscuro"
+    },
+    "language": "Idioma",
+    "readingDirection": "Dirección de lectura",
+    "readingDirections": {
+      "ltr": "Izquierda a derecha",
+      "rtl": "Derecha a izquierda"
+    },
+    "fitMode": "Tamaño de imagen",
+    "fitModes": {
+      "screen": "Ajustar a la pantalla",
+      "width": "Ajustar al ancho",
+      "original": "Tamaño original"
+    },
+    "enlargeSmallImages": "Ampliar imágenes pequeñas",
+    "wheelNavigation": "Pasar páginas con la rueda del ratón",
+    "wheelNavigations": {
+      "on": "Activado",
+      "reversed": "Invertido",
+      "off": "Desactivado"
+    }
+  },
   "others": {
     "ad": "Anuncio",
     "close": "Cerrar",
     "exit": "Salir",
     "fullscreen": "Pantalla completa",
     "exitFullscreen": "Salir de pantalla completa",
-    "info": "Información",
-    "toggleDarkMode": "Cambiar modo oscuro"
+    "info": "Información"
   }
 }

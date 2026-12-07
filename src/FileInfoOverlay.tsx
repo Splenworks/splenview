@@ -5,11 +5,11 @@ import ExitFullscreenIcon from "./assets/icons/compress.svg?react"
 import ExitIcon from "./assets/icons/exit.svg?react"
 import FullscreenIcon from "./assets/icons/expand.svg?react"
 import InfoIcon from "./assets/icons/info.svg?react"
-import DarkModeSwitchIcon from "./DarkModeSwitchIcon"
+import SettingsIcon from "./assets/icons/settings.svg?react"
 import FileInfoDialog from "./FileInfoDialog"
-import { useDarkmode } from "./hooks/useDarkmode"
 import { useFullScreen } from "./hooks/useFullScreen"
 import IconButton from "./IconButton"
+import SettingsDialog from "./SettingsDialog"
 import Tooltip from "./Tooltip"
 import { FileList } from "./types/FileList"
 
@@ -32,12 +32,11 @@ const FileInfoOverlay: React.FC<PropsWithChildren<FileInfoOverlayProps>> = ({
   exit,
 }) => {
   const { t } = useTranslation()
-  const { darkMode, toggleDarkMode } = useDarkmode()
   const { isFullScreen, toggleFullScreen } = useFullScreen()
   const [isRevealed, setIsRevealed] = useState(false)
-  const [infoOpen, setInfoOpen] = useState(false)
+  const [openDialog, setOpenDialog] = useState<"info" | "settings">()
   const hideTimeoutRef = useRef<number>(undefined)
-  const visible = isRevealed || keepVisible || infoOpen
+  const visible = isRevealed || keepVisible || openDialog !== undefined
 
   const show = () => {
     clearTimeout(hideTimeoutRef.current)
@@ -45,10 +44,10 @@ const FileInfoOverlay: React.FC<PropsWithChildren<FileInfoOverlayProps>> = ({
     hideTimeoutRef.current = window.setTimeout(() => setIsRevealed(false), HIDE_DELAY_MS)
   }
 
-  const closeInfo = () => {
-    setInfoOpen(false)
+  const closeDialog = () => {
+    setOpenDialog(undefined)
     show()
-    // Closing the dialog focuses the Info button again, where Space (next page) would reopen it.
+    // Closing a dialog focuses its button again, where Space (next page) would reopen it.
     if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
   }
 
@@ -73,45 +72,45 @@ const FileInfoOverlay: React.FC<PropsWithChildren<FileInfoOverlayProps>> = ({
             "linear-gradient(to bottom, rgba(0,0,0,0.75), transparent 8rem, transparent calc(100% - 8rem), rgba(0,0,0,0.75))",
         }}
       >
-        <div className="absolute top-2 right-1 left-4 flex items-center justify-between md:top-4 md:right-4 md:left-6">
-          <span className="text-lg font-semibold select-none md:text-xl">
-            {totalPages > 1 ? `${pageIndex + 1} / ${totalPages}` : ""}
-          </span>
+        <div className="absolute top-2 right-1 left-1 flex items-center justify-between md:top-4 md:right-4 md:left-4">
+          <div className="pointer-events-auto">
+            <Tooltip text={t("others.exit")} place="bottom" align="left">
+              <IconButton svgIcon={ExitIcon} onClick={exit} className="rotate-180 transform" />
+            </Tooltip>
+          </div>
           <div className="pointer-events-auto flex gap-2">
             <div>
               <Tooltip text={t("others.info")} place="bottom">
-                <IconButton svgIcon={InfoIcon} onClick={() => setInfoOpen(true)} />
+                <IconButton svgIcon={InfoIcon} onClick={() => setOpenDialog("info")} />
               </Tooltip>
             </div>
             <div>
-              <Tooltip text={t("others.toggleDarkMode")} place="bottom">
-                <IconButton
-                  svgIcon={() => <DarkModeSwitchIcon darkMode={darkMode} size={20} />}
-                  onClick={toggleDarkMode}
-                />
-              </Tooltip>
-            </div>
-            <div>
-              <Tooltip text={t("others.exit")} place="bottom">
-                <IconButton svgIcon={ExitIcon} onClick={exit} className="rotate-180 transform" />
+              <Tooltip text={t("settings.title")} place="bottom" align="right">
+                <IconButton svgIcon={SettingsIcon} onClick={() => setOpenDialog("settings")} />
               </Tooltip>
             </div>
           </div>
         </div>
-        <div className="pointer-events-auto absolute right-1 bottom-2 md:right-4 md:bottom-4">
-          <Tooltip
-            text={isFullScreen ? t("others.exitFullscreen") : t("others.fullscreen")}
-            place="top"
-            align="right"
-          >
-            <IconButton
-              svgIcon={isFullScreen ? ExitFullscreenIcon : FullscreenIcon}
-              onClick={toggleFullScreen}
-            />
-          </Tooltip>
+        <div className="absolute right-1 bottom-2 left-4 flex items-center justify-between md:right-4 md:bottom-4 md:left-6">
+          <span className="text-lg font-semibold select-none md:text-xl">
+            {totalPages > 1 ? `${pageIndex + 1} / ${totalPages}` : ""}
+          </span>
+          <div className="pointer-events-auto">
+            <Tooltip
+              text={isFullScreen ? t("others.exitFullscreen") : t("others.fullscreen")}
+              place="top"
+              align="right"
+            >
+              <IconButton
+                svgIcon={isFullScreen ? ExitFullscreenIcon : FullscreenIcon}
+                onClick={toggleFullScreen}
+              />
+            </Tooltip>
+          </div>
         </div>
       </div>
-      {infoOpen && <FileInfoDialog item={item} onClose={closeInfo} />}
+      {openDialog === "info" && <FileInfoDialog item={item} onClose={closeDialog} />}
+      {openDialog === "settings" && <SettingsDialog onClose={closeDialog} />}
     </div>
   )
 }

@@ -1,12 +1,12 @@
 import { FC } from "react"
-import { useDarkmode } from "./hooks/useDarkmode"
+import { useSettings } from "./hooks/useSettings"
 
 const pink500 = "#ec4899"
 const pink700 = "#be185d"
 const pink900 = "#831843"
 
 const PictureIcon: FC<{ className?: string }> = ({ className }) => {
-  const { darkMode } = useDarkmode()
+  const { darkMode } = useSettings()
   return (
     <svg width="800" height="800" viewBox="-.5 .5 42 42" xmlns="http://www.w3.org/2000/svg" className={className}>
       <defs>

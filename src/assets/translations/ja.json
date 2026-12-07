@@ -29,13 +29,40 @@
     "bytes": "{{bytes}} バイト",
     "lastModified": "更新日時"
   },
+  "settings": {
+    "title": "設定",
+    "theme": "テーマ",
+    "themes": {
+      "system": "システム",
+      "light": "ライト",
+      "dark": "ダーク"
+    },
+    "language": "言語",
+    "readingDirection": "読む方向",
+    "readingDirections": {
+      "ltr": "左から右",
+      "rtl": "右から左"
+    },
+    "fitMode": "画像サイズ",
+    "fitModes": {
+      "screen": "画面に合わせる",
+      "width": "幅に合わせる",
+      "original": "原寸大"
+    },
+    "enlargeSmallImages": "小さい画像を拡大する",
+    "wheelNavigation": "マウスホイールでページ送り",
+    "wheelNavigations": {
+      "on": "オン",
+      "reversed": "逆方向",
+      "off": "オフ"
+    }
+  },
   "others": {
     "ad": "広告",
     "close": "閉じる",
     "exit": "終了",
     "fullscreen": "フルスクリーン",
     "exitFullscreen": "フルスクリーンを終了",
-    "info": "情報",
-    "toggleDarkMode": "ダークモード切替"
+    "info": "情報"
   }
 }
