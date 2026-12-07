@@ -189,8 +189,7 @@ function App() {
       <>
         <ImageViewer fileList={fileList} index={currentIndex} />
         <FileInfoOverlay
-          fileName={fileList[currentIndex].displayName}
-          file={fileList[currentIndex].file}
+          item={fileList[currentIndex]}
           pageIndex={currentIndex}
           totalPages={fileList.length}
           keepVisible={readyToExit}

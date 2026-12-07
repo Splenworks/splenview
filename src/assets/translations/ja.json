@@ -18,12 +18,24 @@
     "reachedEnd": "リストの最後です。",
     "reachedBeginning": "リストの最初です。"
   },
+  "fileInfo": {
+    "title": "ファイル情報",
+    "name": "名前",
+    "location": "場所",
+    "page": "ページ",
+    "type": "種類",
+    "dimensions": "画像サイズ",
+    "size": "ファイルサイズ",
+    "bytes": "{{bytes}} バイト",
+    "lastModified": "更新日時"
+  },
   "others": {
     "ad": "広告",
     "close": "閉じる",
     "exit": "終了",
     "fullscreen": "フルスクリーン",
     "exitFullscreen": "フルスクリーンを終了",
+    "info": "情報",
     "toggleDarkMode": "ダークモード切替"
   }
 }

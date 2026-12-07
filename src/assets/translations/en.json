@@ -18,12 +18,24 @@
     "reachedEnd": "You have reached the end of the list.",
     "reachedBeginning": "You have reached the beginning of the list."
   },
+  "fileInfo": {
+    "title": "File Info",
+    "name": "Name",
+    "location": "Location",
+    "page": "Page",
+    "type": "Type",
+    "dimensions": "Dimensions",
+    "size": "Size",
+    "bytes": "{{bytes}} bytes",
+    "lastModified": "Last Modified"
+  },
   "others": {
     "ad": "Ad",
     "close": "Close",
     "exit": "Exit",
     "fullscreen": "Fullscreen",
     "exitFullscreen": "Exit Fullscreen",
+    "info": "Info",
     "toggleDarkMode": "Toggle Dark Mode"
   }
 }

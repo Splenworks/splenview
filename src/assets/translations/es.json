@@ -18,12 +18,24 @@
     "reachedEnd": "Has llegado al final de la lista.",
     "reachedBeginning": "Has llegado al inicio de la lista."
   },
+  "fileInfo": {
+    "title": "Información del archivo",
+    "name": "Nombre",
+    "location": "Ubicación",
+    "page": "Página",
+    "type": "Tipo",
+    "dimensions": "Dimensiones",
+    "size": "Tamaño",
+    "bytes": "{{bytes}} bytes",
+    "lastModified": "Última modificación"
+  },
   "others": {
     "ad": "Anuncio",
     "close": "Cerrar",
     "exit": "Salir",
     "fullscreen": "Pantalla completa",
     "exitFullscreen": "Salir de pantalla completa",
+    "info": "Información",
     "toggleDarkMode": "Cambiar modo oscuro"
   }
 }

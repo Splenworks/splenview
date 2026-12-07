@@ -40,6 +40,10 @@ export class PdfDocument {
     this.#pdf = pdf
   }
 
+  get numPages() {
+    return this.#pdf.numPages
+  }
+
   /** The page's image, rendered before the pages that are only preloaded. */
   getPage(pageNumber: number) {
     return this.#request(pageNumber, true)

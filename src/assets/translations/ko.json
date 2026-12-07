@@ -18,12 +18,24 @@
     "reachedEnd": "마지막 이미지입니다.",
     "reachedBeginning": "첫번째 이미지입니다."
   },
+  "fileInfo": {
+    "title": "파일 정보",
+    "name": "이름",
+    "location": "위치",
+    "page": "페이지",
+    "type": "형식",
+    "dimensions": "해상도",
+    "size": "파일 크기",
+    "bytes": "{{bytes}}바이트",
+    "lastModified": "수정한 날짜"
+  },
   "others": {
     "ad": "광고",
     "close": "닫기",
     "exit": "나가기",
     "fullscreen": "전체화면",
     "exitFullscreen": "전체화면 나가기",
+    "info": "정보",
     "toggleDarkMode": "다크 모드 전환"
   }
 }

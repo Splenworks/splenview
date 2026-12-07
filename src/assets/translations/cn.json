@@ -18,12 +18,24 @@
     "reachedEnd": "你已到达列表末尾。",
     "reachedBeginning": "你已到达列表开头。"
   },
+  "fileInfo": {
+    "title": "文件信息",
+    "name": "名称",
+    "location": "位置",
+    "page": "页码",
+    "type": "类型",
+    "dimensions": "尺寸",
+    "size": "大小",
+    "bytes": "{{bytes}} 字节",
+    "lastModified": "修改时间"
+  },
   "others": {
     "ad": "广告",
     "close": "关闭",
     "exit": "退出",
     "fullscreen": "全屏",
     "exitFullscreen": "退出全屏",
+    "info": "信息",
     "toggleDarkMode": "切换深色模式"
   }
 }
