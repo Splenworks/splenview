@@ -46,7 +46,7 @@ const useImageDimensions = (file: File) => {
 
 const InfoRow: React.FC<PropsWithChildren<{ label: string }>> = ({ label, children }) => (
   <>
-    <dt className="text-sm text-zinc-500 dark:text-zinc-400">{label}</dt>
+    <dt className="text-sm text-zinc-400">{label}</dt>
     <dd className="min-w-0 text-sm font-medium wrap-anywhere">{children}</dd>
   </>
 )
@@ -85,7 +85,7 @@ const FileInfoDialog: React.FC<FileInfoDialogProps> = ({ item, onClose }) => {
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl bg-white text-zinc-900 shadow-2xl backdrop:bg-black/50 dark:bg-zinc-800 dark:text-white"
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-xl bg-zinc-900/70 dark:bg-zinc-900/90 text-white shadow-2xl ring-1 ring-white/10 backdrop-blur-md backdrop:bg-black/50"
       onClose={onClose}
       // Closes on a click on the backdrop, but not when selecting text drags out of the dialog.
       onPointerDown={(event) => {
@@ -97,14 +97,14 @@ const FileInfoDialog: React.FC<FileInfoDialogProps> = ({ item, onClose }) => {
         }
       }}
     >
-      <div className="p-5 md:p-6">
-        <div className="mb-4 flex items-center justify-between gap-4">
+      <div className="px-5 pt-3 pb-4 md:px-6 md:pt-4 md:pb-5">
+        <div className="mb-3 flex items-center justify-between gap-4">
           <h2 id={titleId} className="text-lg font-semibold">
             {t("fileInfo.title")}
           </h2>
           <button
             aria-label={t("others.close")}
-            className="-mr-2 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-colors duration-300 ease-in-out hover:bg-zinc-200 dark:hover:bg-zinc-700"
+            className="-mr-2 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-colors duration-300 ease-in-out hover:bg-white/10"
             onClick={() => dialogRef.current?.close()}
           >
             <CloseIcon className="h-5 w-5" />
@@ -127,7 +127,7 @@ const FileInfoDialog: React.FC<FileInfoDialogProps> = ({ item, onClose }) => {
           <InfoRow label={t("fileInfo.size")}>
             {fileSizeString(file.size)}
             {file.size >= 1024 && (
-              <span className="font-normal text-zinc-500 dark:text-zinc-400">
+              <span className="font-normal text-zinc-400">
                 {" "}
                 ({t("fileInfo.bytes", { bytes: file.size.toLocaleString() })})
               </span>
